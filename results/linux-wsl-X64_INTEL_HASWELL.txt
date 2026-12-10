@@ -6,9 +6,9 @@
 === race_car NMPC (SQP_RTI, HPIPM, N=50) on Linux ===
 sched     : default prio -1, cpu -1, period 20000 us
 steps     : 1500  (laps completed: 5, solver errors: 0)
-solve [us]: min 973.8  mean 2900.4  median 2997.1  p99 4639.0  p99.9 5708.1  max 7210.7
-response  : (wake-up latency + solve) [us]: median 3284.0  p99 4988.7  max 7464.6
-periodic  : wakeup latency max 903.5 us, deadline 5000 us missed 14 / 1500
+solve [us]: min 939.0  mean 2979.2  median 2790.6  p99 6309.2  p99.9 8064.3  max 9033.5
+response  : (wake-up latency + solve) [us]: median 3049.3  p99 6890.0  max 9508.2
+periodic  : wakeup latency max 1348.4 us, deadline 5000 us missed 307 / 1500
 wall time : 30.00 s
 
 ### load
@@ -16,11 +16,18 @@ wall time : 30.00 s
 === race_car NMPC (SQP_RTI, HPIPM, N=50) on Linux ===
 sched     : default prio -1, cpu -1, period 20000 us
 steps     : 1500  (laps completed: 5, solver errors: 0)
-solve [us]: min 2814.0  mean 17225.8  median 17056.3  p99 38727.4  p99.9 49113.3  max 59948.8
-response  : (wake-up latency + solve) [us]: median 42036.5  p99 229068.3  max 248086.8
-periodic  : wakeup latency max 228203.0 us, deadline 5000 us missed 1454 / 1500
-wall time : 30.10 s
+solve [us]: min 2336.5  mean 18234.7  median 16782.8  p99 51089.3  p99.9 62476.3  max 74489.5
+response  : (wake-up latency + solve) [us]: median 90624.1  p99 342378.7  max 367190.6
+periodic  : wakeup latency max 349705.3 us, deadline 5000 us missed 1470 / 1500
+wall time : 30.03 s
 
 ### load_rt
-pthread_setschedparam(SCHED_FIFO): Operation not permitted
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on Linux ===
+sched     : SCHED_FIFO prio 50, cpu 15, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 2584.8  mean 8043.5  median 7410.8  p99 17327.5  p99.9 22824.8  max 24083.2
+response  : (wake-up latency + solve) [us]: median 7693.8  p99 19632.1  max 27617.4
+periodic  : wakeup latency max 9802.3 us, deadline 5000 us missed 1397 / 1500
+wall time : 30.01 s
 
