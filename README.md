@@ -34,9 +34,15 @@ BLASFEO uses the `X64_INTEL_HASWELL` (AVX2) kernels.
 
 | Scenario | QNX: p99 response | QNX: missed | Linux: p99 response | Linux: missed |
 |---|---|---|---|---|
-| Idle, default priority | 5.2 ms | 24 / 1500 | 5.0 ms | 14 / 1500 |
-| CPU load, default priority | 16.7 ms | 1500 / 1500 | 229 ms | 1454 / 1500 |
-| CPU load, `SCHED_FIFO` 50 + pinned CPU | **3.7 ms** | **1 / 1500** | *pending* | *pending* |
+| Idle, default priority | 5.2 ms | 24 / 1500 | 6.9 ms | 307 / 1500 |
+| CPU load, default priority | 16.7 ms | 1500 / 1500 | 342 ms | 1470 / 1500 |
+| CPU load, `SCHED_FIFO` 50 + pinned CPU | **3.7 ms** | **1 / 1500** | 19.6 ms | 1397 / 1500 |
+
+**Caveat on the Linux column:** the Linux load ran 32 hog threads across all 16
+host CPUs. That also loads the Windows host that WSL2 itself runs on, so even a
+`SCHED_FIFO` thread on Linux was slowed down: its *solve* time grew to about
+8 ms. The QNX load stayed inside its 4-vCPU VM. A like-for-like Linux run
+confined to 4 CPUs is supported (`BENCH_CPUS=0-3`); its results are pending.
 
 ![Response time distribution](results/response_cdf.png)
 ![QNX under load](results/timeline.png)
