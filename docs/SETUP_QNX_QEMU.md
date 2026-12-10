@@ -40,7 +40,8 @@ Then, inside Ubuntu:
 # Tools we need (QEMU + build tools)
 sudo apt update
 sudo apt install -y build-essential cmake git python3-venv \
-     qemu-system-x86 qemu-utils libvirt-daemon-system libvirt-clients bridge-utils
+     qemu-system-x86 qemu-utils libvirt-daemon-system libvirt-clients bridge-utils \
+     net-tools dnsmasq   # mkqnximage's network script needs ifconfig/arp
 sudo usermod -aG kvm,libvirt $USER     # then close and reopen the WSL terminal
 
 # Install QNX Software Center (adjust filename to what you downloaded)
@@ -97,6 +98,9 @@ cross-build.
 
 ## Troubleshooting
 
+- **`Cannot find arp command` / VM has no IP**: install `net-tools`, then restart
+  the VM (`Ctrl+A x`, then `mkqnximage --run`). The host bridge `br0` should
+  get `172.31.1.1` and the VM an address in `172.31.1.x`.
 - **`/dev/kvm: permission denied`**: you skipped `usermod -aG kvm` or didn't reopen the terminal.
 - **Ubuntu version**: QNX documents Ubuntu 22.04/24.04; your WSL has 26.04.
   It will most likely work. If the installer refuses, install a 24.04 distro
