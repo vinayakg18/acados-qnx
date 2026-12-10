@@ -26,17 +26,25 @@ else
     RT_EXTRA=""
 fi
 LAST=$(( NCPU - 1 ))
+# Linux: BENCH_CPUS=0-3 confines the whole benchmark (controller and hogs) to
+# those CPUs, to match a 4-vCPU QNX VM instead of loading the entire host.
+TS=""
+if [ -n "$BENCH_CPUS" ] && [ "$(uname)" != QNX ]; then
+    FIRST=${BENCH_CPUS%-*}; LAST=${BENCH_CPUS#*-}
+    NCPU=$(( LAST - FIRST + 1 ))
+    TS="taskset -c $BENCH_CPUS"
+fi
 HOGS=$(( NCPU * 2 ))
 
 run() {  # run <name> <args...>
     name=$1; shift
     echo "### $name"
-    ./race_car_rt -q -n "$STEPS" -T "$PERIOD" -D "$DEADLINE" -o "csv_$name.csv" "$@"
+    $TS ./race_car_rt -q -n "$STEPS" -T "$PERIOD" -D "$DEADLINE" -o "csv_$name.csv" "$@"
     echo
 }
 
 with_load() {  # with_load <name> <args...>
-    ./cpu_hog "$HOGS" "$SECS" &
+    $TS ./cpu_hog "$HOGS" "$SECS" &
     HOG=$!
     sleep 1
     run "$@"
@@ -44,7 +52,7 @@ with_load() {  # with_load <name> <args...>
 }
 
 echo "# OS: $(uname -a)"
-echo "# CPUs: $NCPU  hog threads: $HOGS  steps: $STEPS  period: $PERIOD us  deadline: $DEADLINE us"
+echo "# CPUs: $NCPU ${BENCH_CPUS:+(cpus $BENCH_CPUS)}  hog threads: $HOGS  steps: $STEPS  period: $PERIOD us  deadline: $DEADLINE us"
 echo
 
 run idle
