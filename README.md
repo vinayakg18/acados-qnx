@@ -77,7 +77,7 @@ virtual machine, not from QNX. Raw logs and per-step CSVs are in [results/](resu
 | `examples/race_car/` | solver code generation (`generate.py`), real-time C loop (`main_rt.c`), build script |
 | `benchmarks/` | load generator, scenario script, runners, plotting |
 | `results/` | benchmark logs, CSVs, plots |
-| `docs/` | QNX + QEMU setup guide, tutorial |
+| `docs/` | QNX + QEMU setup guide, [codelab tutorial](docs/TUTORIAL.md) |
 
 ## Build and run
 
