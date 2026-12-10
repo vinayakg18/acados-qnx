@@ -1,0 +1,10 @@
+build/
+install/
+c_generated_code/
+*.json.bak
+__pycache__/
+.venv/
+*.qcow2
+*.img
+local/
+output/
