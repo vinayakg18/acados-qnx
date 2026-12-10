@@ -31,6 +31,10 @@ $CC -O2 -std=gnu99 -o "$OUT/race_car_rt" \
   -L"$PREFIX/lib" -Wl,-rpath,'$ORIGIN/lib' \
   -lacados -lhpipm -lblasfeo -lm $( [ "$TARGET" = linux ] && echo -lpthread )
 
+# Benchmark helpers (load generator + scenario script) go in the same folder.
+$CC -O2 -o "$OUT/cpu_hog" "$ROOT/benchmarks/cpu_hog.c" $( [ "$TARGET" = linux ] && echo -lpthread )
+cp "$ROOT/benchmarks/bench.sh" "$OUT/"
+
 # Bundle the shared libraries next to the binary so the folder can be copied as-is.
 mkdir -p "$OUT/lib"
 cp -a "$PREFIX"/lib/*.so* "$OUT/lib/"

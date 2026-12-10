@@ -1,0 +1,33 @@
+# OS: QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+# CPUs: 4  hog threads: 8  steps: 1500  period: 20000 us  deadline: 5000 us
+
+### idle
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on QNX ===
+sched     : default prio -1, cpu -1, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 941.0  mean 2420.2  median 2374.0  p99 4018.1  p99.9 5047.9  max 6623.5
+response  : (wake-up latency + solve) [us]: median 3378.0  p99 5165.1  max 7746.0
+periodic  : wakeup latency max 1638.6 us, deadline 5000 us missed 24 / 1500
+wall time : 30.00 s
+
+### load
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on QNX ===
+sched     : default prio -1, cpu -1, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 958.5  mean 2968.8  median 1344.2  p99 9548.6  p99.9 10330.6  max 10565.5
+response  : (wake-up latency + solve) [us]: median 8231.8  p99 16681.4  max 18220.0
+periodic  : wakeup latency max 16071.7 us, deadline 5000 us missed 1500 / 1500
+wall time : 30.01 s
+
+### load_rt
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on QNX ===
+sched     : SCHED_FIFO prio 50, cpu 3, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 1024.9  mean 1394.1  median 1337.7  p99 2828.6  p99.9 3873.4  max 4328.5
+response  : (wake-up latency + solve) [us]: median 2100.1  p99 3719.1  max 5194.2
+periodic  : wakeup latency max 2513.4 us, deadline 5000 us missed 1 / 1500
+wall time : 30.00 s
+

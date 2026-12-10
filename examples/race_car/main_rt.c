@@ -9,6 +9,8 @@
  *   -c <cpu>      pin the thread to CPU <cpu>                (QNX runmask / Linux affinity)
  *   -T <us>       run periodically every <us> microseconds   (default: free-running)
  *                 the model's sample time is Tf/N = 20 ms -> -T 20000
+ *   -D <us>       deadline budget per step (wake-up latency + solve), default = period
+ *   -r <us>       QNX only: set the system clock period (timer resolution), e.g. 100
  *   -o <file>     write per-step CSV: step,s,n,alpha,v,D,delta,dD,ddelta,status,solve_us,latency_us
  *   -q            quiet: only print the summary
  *
@@ -88,21 +90,23 @@ static int set_fifo(int prio)
 
 static void usage(const char *p)
 {
-    fprintf(stderr, "usage: %s [-n steps] [-P fifo_prio] [-c cpu] [-T period_us] [-o out.csv] [-q]\n", p);
+    fprintf(stderr, "usage: %s [-n steps] [-P fifo_prio] [-c cpu] [-T period_us] [-D deadline_us] [-r clock_us] [-o out.csv] [-q]\n", p);
 }
 
 int main(int argc, char **argv)
 {
     int n_steps = 2000, prio = -1, cpu = -1, quiet = 0;
-    long period_us = 0;
+    long period_us = 0, deadline_us = 0, clock_us = 0;
     const char *csv_path = NULL;
     int opt;
-    while ((opt = getopt(argc, argv, "n:P:c:T:o:qh")) != -1) {
+    while ((opt = getopt(argc, argv, "n:P:c:T:D:r:o:qh")) != -1) {
         switch (opt) {
         case 'n': n_steps = atoi(optarg); break;
         case 'P': prio = atoi(optarg); break;
         case 'c': cpu = atoi(optarg); break;
         case 'T': period_us = atol(optarg); break;
+        case 'D': deadline_us = atol(optarg); break;
+        case 'r': clock_us = atol(optarg); break;
         case 'o': csv_path = optarg; break;
         case 'q': quiet = 1; break;
         default: usage(argv[0]); return 2;
@@ -112,6 +116,22 @@ int main(int argc, char **argv)
     /* Real-time setup: lock memory so page faults can't stall a solve. */
     if (mlockall(MCL_CURRENT | MCL_FUTURE) != 0)
         perror("mlockall (continuing)");
+#ifdef __QNX__
+    struct _clockperiod old_clock;
+    int clock_changed = 0;
+#endif
+    if (clock_us > 0) {
+#ifdef __QNX__
+        /* QNX timers fire on clock ticks (default 1 ms). A finer tick gives
+           more precise periodic wake-ups for the control loop. */
+        struct _clockperiod cp = { .nsec = clock_us * 1000, .fract = 0 };
+        if (ClockPeriod(CLOCK_REALTIME, &cp, &old_clock, 0) == -1) perror("ClockPeriod");
+        else clock_changed = 1;
+#else
+        fprintf(stderr, "-r is QNX-only, ignored\n");
+#endif
+    }
+    if (deadline_us <= 0) deadline_us = period_us;
     if (cpu >= 0 && pin_to_cpu(cpu) != 0) return 1;
     if (prio >= 0 && set_fifo(prio) != 0) return 1;
 
@@ -179,7 +199,7 @@ int main(int argc, char **argv)
         ocp_nlp_out_get(cfg, dims, out, 0, "u", u0);
         ocp_nlp_out_get(cfg, dims, out, 1, "x", x1);
 
-        if (period_us > 0 && latency_us[i] + dt > period_us) n_miss++;
+        if (period_us > 0 && latency_us[i] + dt > deadline_us) n_miss++;
         if (csv)
             fprintf(csv, "%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%.2f,%.2f\n", i,
                     xk[0], xk[1], xk[2], xk[3], xk[4], xk[5], u0[0], u0[1], status, dt, latency_us[i]);
@@ -217,6 +237,10 @@ int main(int argc, char **argv)
     qsort(sorted, n_steps, sizeof(double), cmp_double);
     double lat_max = 0;
     for (int i = 0; i < n_steps; i++) if (latency_us[i] > lat_max) lat_max = latency_us[i];
+    /* Response time = wake-up latency + solve: what the plant actually sees. */
+    double *resp = malloc(n_steps * sizeof(double));
+    for (int i = 0; i < n_steps; i++) resp[i] = latency_us[i] + solve_us[i];
+    qsort(resp, n_steps, sizeof(double), cmp_double);
 
 #ifdef __QNX__
     const char *os = "QNX";
@@ -230,13 +254,19 @@ int main(int argc, char **argv)
     printf("solve [us]: min %.1f  mean %.1f  median %.1f  p99 %.1f  p99.9 %.1f  max %.1f\n",
            sorted[0], sum / n_steps, sorted[n_steps / 2], sorted[(int)(n_steps * 0.99)],
            sorted[(int)(n_steps * 0.999)], sorted[n_steps - 1]);
-    if (period_us > 0)
-        printf("periodic  : wakeup latency max %.1f us, deadline misses %d / %d\n",
-               lat_max, n_miss, n_steps);
+    if (period_us > 0) {
+        printf("response  : (wake-up latency + solve) [us]: median %.1f  p99 %.1f  max %.1f\n",
+               resp[n_steps / 2], resp[(int)(n_steps * 0.99)], resp[n_steps - 1]);
+        printf("periodic  : wakeup latency max %.1f us, deadline %ld us missed %d / %d\n",
+               lat_max, deadline_us, n_miss, n_steps);
+    }
     printf("wall time : %.2f s\n", wall * 1e-6);
 
+#ifdef __QNX__
+    if (clock_changed) ClockPeriod(CLOCK_REALTIME, &old_clock, NULL, 0); /* system-wide: restore */
+#endif
     race_car_acados_free(cap);
     race_car_acados_free_capsule(cap);
-    free(sorted); free(solve_us); free(latency_us);
+    free(resp); free(sorted); free(solve_us); free(latency_us);
     return n_fail ? 3 : 0;
 }

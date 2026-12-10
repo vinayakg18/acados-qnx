@@ -1,0 +1,26 @@
+# OS: Linux Vinayak 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 GNU/Linux
+# CPUs: 16  hog threads: 32  steps: 1500  period: 20000 us  deadline: 5000 us
+
+### idle
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on Linux ===
+sched     : default prio -1, cpu -1, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 973.8  mean 2900.4  median 2997.1  p99 4639.0  p99.9 5708.1  max 7210.7
+response  : (wake-up latency + solve) [us]: median 3284.0  p99 4988.7  max 7464.6
+periodic  : wakeup latency max 903.5 us, deadline 5000 us missed 14 / 1500
+wall time : 30.00 s
+
+### load
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on Linux ===
+sched     : default prio -1, cpu -1, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 2814.0  mean 17225.8  median 17056.3  p99 38727.4  p99.9 49113.3  max 59948.8
+response  : (wake-up latency + solve) [us]: median 42036.5  p99 229068.3  max 248086.8
+periodic  : wakeup latency max 228203.0 us, deadline 5000 us missed 1454 / 1500
+wall time : 30.10 s
+
+### load_rt
+pthread_setschedparam(SCHED_FIFO): Operation not permitted
+
