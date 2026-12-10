@@ -69,18 +69,22 @@ building. (Tip: add it to `~/.bashrc`.)
 
 ## Part 3: Boot QNX in QEMU
 
+You don't need the Quick Start image package: `mkqnximage` ships with the SDK
+and builds a QNX VM image from scratch in any empty folder.
+
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-cd ~/qnx800/images/qemu
-./unpack_qemu_image.sh        # one time only
-mkqnximage --run              # boots QNX; you get a QNX shell in this terminal
+mkdir -p ~/qnxvm && cd ~/qnxvm
+# First run builds the image (a few minutes), then boots QNX with a shell here.
+# 4 CPUs so benchmarks can pin the solver to its own core.
+mkqnximage --type=qemu --arch=x86_64 --cpu=4 --ram=2G --ssh-ident=none --run
 ```
 
 In a second WSL terminal:
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-cd ~/qnx800/images/qemu
+cd ~/qnxvm
 mkqnximage --getip            # prints the VM's IP address
 ssh root@<that-ip>            # log in to QNX over SSH
 ```
