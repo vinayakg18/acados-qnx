@@ -40,7 +40,7 @@ def response_ms(d):
 
 def cdf_plot():
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
-    for ax, (os_name, title) in zip(axes, [("qnx", "QNX 8.0 (QEMU/KVM)"), ("linux-wsl", "Linux (WSL2)")]):
+    for ax, (os_name, title) in zip(axes, [("qnx", "QNX 8.0 (QEMU/KVM, 4 vCPUs)"), ("linux-wsl-cpus0-3", "Linux (WSL2, confined to 4 CPUs)")]):
         for scen, label in SCEN:
             d = load(os_name, scen)
             if d is None:

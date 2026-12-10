@@ -10,7 +10,7 @@ Use a large terminal font (18 pt or more).
 | 0:40–1:00 | `python examples/race_car/generate.py`, then `build.sh qnx`, `deploy.sh` | "acados generates a C solver for a race car on the host. I cross-compile it and copy it to the QNX target." |
 | 1:00–1:25 | Two panes: QNX console booted, then ssh: `./race_car_rt -n 500 -T 20000` printing steps | "Here it runs on QNX as a 50 Hz controller: every 20 ms it solves a nonlinear optimisation and drives the car around the track." |
 | 1:25–2:10 | Start `./cpu_hog 8 40 &`, run at normal priority (misses climb), then with `-P 50 -c 3 -r 100` (≈0 misses) | "Now I saturate every CPU. At normal priority every deadline is missed. With SCHED_FIFO, a runmask and a 100 µs clock period, it misses just 1 in 1,500." |
-| 2:10–2:40 | `results/response_cdf.png`, then `results/timeline.png` | "Linux in the same test misses almost all deadlines at normal priority." Add the Linux real-time numbers when available. |
+| 2:10–2:40 | `results/response_cdf.png`, then `results/timeline.png` | "With the same 4-CPU budget, Linux at real-time priority misses 2. So QNX matches Linux here even running nested inside a VM, and its strict priorities make the real-time behaviour explicit and predictable." |
 | 2:40–2:55 | README on GitHub, `docs/TUTORIAL.md` | "Everything is open source under BSD-2, with a step-by-step codelab." |
 
 Tips:

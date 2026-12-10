@@ -1,0 +1,33 @@
+# OS: Linux Vinayak 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 GNU/Linux
+# CPUs: 4 (cpus 0-3)  hog threads: 8  steps: 1500  period: 20000 us  deadline: 5000 us
+
+### idle
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on Linux ===
+sched     : default prio -1, cpu -1, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 974.7  mean 3017.5  median 2878.6  p99 5985.0  p99.9 6959.9  max 7059.7
+response  : (wake-up latency + solve) [us]: median 3154.6  p99 6494.8  max 7686.7
+periodic  : wakeup latency max 1049.9 us, deadline 5000 us missed 230 / 1500
+wall time : 30.01 s
+
+### load
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on Linux ===
+sched     : default prio -1, cpu -1, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 861.7  mean 1275.9  median 1216.7  p99 2566.4  p99.9 11615.3  max 12062.3
+response  : (wake-up latency + solve) [us]: median 4304.5  p99 8668.7  max 12134.3
+periodic  : wakeup latency max 7548.1 us, deadline 5000 us missed 119 / 1500
+wall time : 30.00 s
+
+### load_rt
+
+=== race_car NMPC (SQP_RTI, HPIPM, N=50) on Linux ===
+sched     : SCHED_FIFO prio 50, cpu 3, period 20000 us
+steps     : 1500  (laps completed: 5, solver errors: 0)
+solve [us]: min 964.0  mean 1365.1  median 1295.5  p99 3054.8  p99.9 4992.2  max 5258.8
+response  : (wake-up latency + solve) [us]: median 1320.1  p99 3100.3  max 5280.3
+periodic  : wakeup latency max 563.1 us, deadline 5000 us missed 2 / 1500
+wall time : 30.00 s
+

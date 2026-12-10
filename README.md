@@ -21,8 +21,8 @@ Built for the QNX Global Hackathon, Open-Source Contribution & Ports track.
 - **Closed-loop race car on QNX**: the controller laps the track with an
   SQP-RTI solver, horizon N = 50, every 20 ms.
 - **Under heavy CPU load, QNX's `SCHED_FIFO` + runmask keeps the controller on
-  time**: 1 of 1,500 steps missed a 5 ms deadline. At normal priority under the
-  same load, every step missed it.
+  time**: 1 of 1,500 steps missed a 5 ms deadline, on par with Linux under the
+  same 4-CPU budget. At default priority under the same load, every step missed it.
 
 ## Results
 
@@ -32,18 +32,32 @@ the control output is ready. The deadline is 5 ms. "Load" means two busy
 threads per CPU that also stream through memory (`benchmarks/cpu_hog.c`).
 BLASFEO uses the `X64_INTEL_HASWELL` (AVX2) kernels.
 
+Both systems get the same budget: 4 CPUs (QNX: a 4-vCPU VM; Linux: confined
+with `taskset -c 0-3`) and 8 hog threads.
+
 | Scenario | QNX: p99 response | QNX: missed | Linux: p99 response | Linux: missed |
 |---|---|---|---|---|
-| Idle, default priority | 5.2 ms | 24 / 1500 | 6.9 ms | 307 / 1500 |
-| CPU load, default priority | 16.7 ms | 1500 / 1500 | 342 ms | 1470 / 1500 |
-| CPU load, `SCHED_FIFO` 50 + pinned CPU | **3.7 ms** | **1 / 1500** | 19.6 ms | 1397 / 1500 |
+| Idle, default priority | 5.2 ms | 24 / 1500 | 6.5 ms | 230 / 1500 |
+| CPU load, default priority | 16.7 ms | 1500 / 1500 | 8.7 ms | 119 / 1500 |
+| CPU load, `SCHED_FIFO` 50 + pinned CPU | **3.7 ms** | **1 / 1500** | 3.1 ms | 2 / 1500 |
 
-**Caveat on the Linux column:** the Linux load ran 32 hog threads across all 16
-host CPUs. That also loads the Windows host that WSL2 itself runs on, so even a
-`SCHED_FIFO` thread on Linux was slowed down: its *solve* time grew to about
-8 ms. The QNX load stayed inside its 4-vCPU VM. A like-for-like Linux run
-confined to 4 CPUs is supported (`BENCH_CPUS=0-3`); its results are pending.
+What this shows:
 
+- **With real-time configuration, the acados controller on QNX meets its
+  deadline under full CPU load** (1 miss in 1,500). That's on par with Linux,
+  even though QNX here runs one virtualisation layer deeper (WSL2, then KVM, then QNX).
+- **On QNX, priorities are not optional.** At the default priority (10) the
+  controller round-robins with the hogs at the same priority, so it waits
+  behind them and misses every deadline. Linux's CFS fair-share scheduler hides
+  this at default priority. QNX instead gives you strict, predictable priority
+  semantics, so the fix is explicit: `SCHED_FIFO` + runmask.
+- Idle runs miss more often than loaded real-time runs on both systems. When a
+  virtual CPU sits idle, the hypervisor lets it sleep, and waking it costs
+  time. Pinning plus real-time priority avoids that.
+
+An earlier Linux run with load on **all 16** host CPUs (which also starves the
+Windows host under WSL2) missed 1397 / 1500 even at `SCHED_FIFO`. That's not a
+fair comparison, but the logs are kept in `results/linux-wsl-X64_INTEL_HASWELL*`.
 ![Response time distribution](results/response_cdf.png)
 ![QNX under load](results/timeline.png)
 
@@ -56,7 +70,7 @@ Solve time alone (free-running, pinned CPU, no load):
 
 **Test setup:** a Windows 11 laptop. QNX 8.0 runs in QEMU/KVM with 4 vCPUs,
 *inside* WSL2. Linux is the WSL2 kernel (6.6, `PREEMPT_DYNAMIC`, not
-`PREEMPT_RT`) with 16 CPUs. QNX is therefore nested one virtualisation layer
+`PREEMPT_RT`). QNX is therefore nested one virtualisation layer
 deeper than Linux, and the idle-case wake-up jitter comes mostly from the
 virtual machine, not from QNX. Raw logs and per-step CSVs are in [results/](results/).
 
