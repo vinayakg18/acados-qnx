@@ -1,0 +1,33 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1ffd53de..b6ece5dc 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -342,7 +342,9 @@ if(${MACRO_LEVEL} MATCHES 2)
+ endif()
+ 
+ # Detect the system
+-if(CMAKE_SYSTEM_NAME MATCHES "Linux")
++# QNX uses ELF and the System V x86_64/AArch64 ABI, same as Linux, so the
++# assembly kernels' OS_LINUX prologue/epilogue macros are correct for it.
++if(CMAKE_SYSTEM_NAME MATCHES "Linux" OR CMAKE_SYSTEM_NAME MATCHES "QNX")
+ 	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DOS_LINUX")
+ 	set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -DOS_LINUX")
+ endif()
+@@ -373,7 +375,7 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${C_FLAGS_BLAS_${EXTERNAL_BLAS}}")
+ 
+ 
+ # common C flags
+-if(CMAKE_C_COMPILER_ID MATCHES "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
++if(CMAKE_C_COMPILER_ID MATCHES "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang" OR CMAKE_C_COMPILER_ID MATCHES "QCC")
+ 	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O2")
+ 	if(NOT CMAKE_C_SIMULATE_ID MATCHES "MSVC") # See https://stackoverflow.com/questions/49480535
+ 		set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC") # Windows is always position independent code
+@@ -479,7 +481,7 @@ set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -DTARGET_${TARGET}")
+ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DTARGET_${TARGET2}")
+ set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -DTARGET_${TARGET2}")
+ 
+-if(CMAKE_C_COMPILER_ID MATCHES "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
++if(CMAKE_C_COMPILER_ID MATCHES "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang" OR CMAKE_C_COMPILER_ID MATCHES "QCC")
+ 	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${C_FLAGS_TARGET_${TARGET}}")
+ 	set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} ${ASM_FLAGS_TARGET_${TARGET}}")
+ endif()

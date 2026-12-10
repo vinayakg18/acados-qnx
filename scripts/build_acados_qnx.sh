@@ -14,6 +14,7 @@ BUILD="$ROOT/build/qnx-x86_64-${BLASFEO_TARGET}"
 PREFIX="$ROOT/install/qnx-x86_64-${BLASFEO_TARGET}"
 
 : "${QNX_HOST:?Run 'source ~/qnx800/qnxsdp-env.sh' first}"
+"$ROOT/scripts/apply_patches.sh"
 
 cmake -S "$ROOT/third_party/acados" -B "$BUILD" \
   -DCMAKE_TOOLCHAIN_FILE="$ROOT/cmake/qnx-x86_64.cmake" \
